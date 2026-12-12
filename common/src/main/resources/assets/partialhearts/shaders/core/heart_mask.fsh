@@ -1,12 +1,7 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
-layout(std140) uniform DynamicTransforms {
-    mat4 ModelViewMat;
-    vec4 ColorModulator;
-    vec3 ModelOffset;
-    mat4 TextureMat;
-    float LineWidth;
-};
+#include <minecraft:dynamictransforms.glsl>
 
 layout(std140) uniform CustomUniform {
     vec2 UVStart;
@@ -16,10 +11,10 @@ layout(std140) uniform CustomUniform {
 
 uniform sampler2D Sampler0;
 
-in vec2 texCoord0;
-in vec4 vertexColor;
+layout(location = 0) in vec2 texCoord0;
+layout(location = 1) in vec4 vertexColor;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0) * vertexColor;
@@ -37,8 +32,8 @@ void main() {
     int bitPos = index % 27;
 
     int bits = bucket == 0 ? MaskBits.x :
-    bucket == 1 ? MaskBits.y :
-    MaskBits.z;
+               bucket == 1 ? MaskBits.y :
+                             MaskBits.z;
 
     if (((bits >> bitPos) & 1) != 0) {
         discard;

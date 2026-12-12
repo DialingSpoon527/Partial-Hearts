@@ -1,5 +1,6 @@
 package net.dialingspoon.partialhearts.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.dialingspoon.partialhearts.PartialHearts;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -13,7 +14,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -236,9 +236,9 @@ public class PatternEditScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
         if (hoveredButton != null) {
-            if (keyEvent.key() >= GLFW.GLFW_KEY_0 && keyEvent.key() <= GLFW.GLFW_KEY_9) {
+            if (keyEvent.key() >= InputConstants.KEY_1 && keyEvent.key() <= InputConstants.KEY_0) {
                 nameField.setFocused(false);
-                int digit = keyEvent.key() - GLFW.GLFW_KEY_0;
+                int digit = (keyEvent.key() - InputConstants.KEY_1 + 1) % 10;
                 handleDigitInput(digit);
 
                 return true;

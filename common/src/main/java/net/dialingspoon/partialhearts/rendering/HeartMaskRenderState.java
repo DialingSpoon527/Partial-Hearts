@@ -1,12 +1,12 @@
 package net.dialingspoon.partialhearts.rendering;
 
 import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.dialingspoon.partialhearts.PatternManager;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.DynamicUniformStorage;
+import net.minecraft.client.renderer.DynamicGpuDataStorage;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +32,7 @@ public record HeartMaskRenderState(
         int color,
         @Nullable ScreenRectangle scissorArea,
         @Nullable ScreenRectangle bounds
-    ) implements GuiElementRenderState, DynamicUniformStorage.DynamicUniform {
+    ) implements GuiElementRenderState, DynamicGpuDataStorage.DynamicGpuData {
 
     public HeartMaskRenderState(BlitRenderState blitRenderState, float health) {
         this(blitRenderState, PatternManager.createMaskBits(health));

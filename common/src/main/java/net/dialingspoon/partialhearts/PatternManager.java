@@ -2,7 +2,7 @@ package net.dialingspoon.partialhearts;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.dialingspoon.partialhearts.rendering.DynamicCustomUniforms;
 import net.dialingspoon.partialhearts.rendering.HeartMaskRenderState;
 import net.minecraft.client.Minecraft;
