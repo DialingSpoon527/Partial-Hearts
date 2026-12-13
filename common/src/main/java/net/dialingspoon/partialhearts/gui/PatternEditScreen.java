@@ -3,6 +3,7 @@ package net.dialingspoon.partialhearts.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.dialingspoon.partialhearts.PartialHearts;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -10,7 +11,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -280,17 +280,17 @@ public class PatternEditScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
         Hud.HeartType heartType = backgroundSprites.get(spriteIndex / 4);
         boolean hardcore = ((spriteIndex) / 2) % 2 == 1;
         boolean blinking = (spriteIndex % 2) == 1;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, heartType.getSprite(hardcore, false, blinking), leftOffset, topOffset, GRID_SIZE*BUTTON_SIZE, GRID_SIZE*BUTTON_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, heartType.getSprite(hardcore, false, blinking), leftOffset, topOffset, GRID_SIZE*BUTTON_SIZE, GRID_SIZE*BUTTON_SIZE);
 
         for (Renderable renderable : this.renderables) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, a);
+            renderable.extractRenderState(graphics);
         }
         graphics.centeredText(this.font, this.title, this.width / 2, 5, 0xFFFFFFFF);
-        this.nameField.extractRenderState(graphics, mouseX, mouseY, a);
+        this.nameField.extractRenderState(graphics);
     }
 
     public class ArrowButton extends Button {
@@ -302,9 +302,9 @@ public class PatternEditScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             Identifier resourceLocation = this.sprites.get(this.isActive(), this.isHovered && mouseDown);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
         }
     }
 
@@ -334,7 +334,7 @@ public class PatternEditScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             int color = 0x80808080;
 
             int displayNumber = value;

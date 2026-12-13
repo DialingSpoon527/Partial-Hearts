@@ -2,8 +2,8 @@ package net.dialingspoon.partialhearts.rendering;
 
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.dialingspoon.partialhearts.PatternManager;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.DynamicGpuDataStorage;
@@ -18,7 +18,7 @@ import java.nio.ByteBuffer;
 
 public record HeartMaskRenderState(
         Vector3i maskBits,
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         Matrix3x2fc pose,
         int x0,

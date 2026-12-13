@@ -1,10 +1,11 @@
 package net.dialingspoon.partialhearts;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public final class PartialHearts {
@@ -17,8 +18,8 @@ public final class PartialHearts {
                 .withUniform("Projection", UniformType.UNIFORM_BUFFER)
                 .withUniform("CustomUniform", UniformType.UNIFORM_BUFFER)
                 .build();
-        
-        RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+
+        PartialHearts.PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
                 .withBindGroupLayout(MATRICES_PROJECTION)
                 .withLocation(Identifier.fromNamespaceAndPath(PartialHearts.MOD_ID, "pipeline/heart_mask"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(PartialHearts.MOD_ID, "core/heart_mask"))
@@ -30,6 +31,5 @@ public final class PartialHearts {
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .build();
 
-        PartialHearts.PIPELINE = RenderPipelines.register(pipeline);
     }
 }

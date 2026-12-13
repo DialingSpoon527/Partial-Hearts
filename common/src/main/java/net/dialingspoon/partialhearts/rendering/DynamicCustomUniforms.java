@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.DynamicGpuDataStorageMapped;
 public class DynamicCustomUniforms implements AutoCloseable {
     public static final int UBO_SIZE = new Std140SizeCalculator().putMat4f().putVec4().putVec3().putMat4f().putFloat().get();
     private static final int INITIAL_CAPACITY = 2;
-    private final DynamicGpuDataStorage<HeartMaskRenderState> storage = new DynamicGpuDataStorageMapped<>("Dynamic Data UBO", UBO_SIZE, GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, INITIAL_CAPACITY);
+    private final DynamicGpuDataStorage<HeartMaskRenderState> storage = new DynamicGpuDataStorageMapped<>("Dynamic Data UBO", UBO_SIZE, GpuBuffer.USAGE_UNIFORM, INITIAL_CAPACITY);
 
     public void reset() {
         this.storage.endFrame();

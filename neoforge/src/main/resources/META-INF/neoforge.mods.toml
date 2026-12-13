@@ -16,18 +16,16 @@ iconFile = "assets/partialhearts/icon.png"
 [[dependencies.partialhearts]]
 modId = "neoforge"
 type = "required"
-versionRange = "(26.2, 26.4)"
+versionRange = "(26.3,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.partialhearts]]
 modId = "minecraft"
 type = "required"
-versionRange = "(26.2, 26.4)"
+versionRange = "(26.3,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[mixins]]
 config = "partialhearts.mixins.json"
-[[mixins]]
-config = "partialhearts.neo.mixins.json"

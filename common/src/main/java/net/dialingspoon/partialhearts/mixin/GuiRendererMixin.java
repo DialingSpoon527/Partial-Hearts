@@ -4,13 +4,14 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.dialingspoon.partialhearts.PartialHearts;
 import net.dialingspoon.partialhearts.PatternManager;
 import net.dialingspoon.partialhearts.rendering.HeartMaskRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,9 +43,9 @@ public abstract class GuiRendererMixin {
         return value;
     }
 
-    @WrapOperation(method = "addElementToMesh", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/state/gui/GuiElementRenderState;pipeline()Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
-    private RenderPipeline sortUniformsAndApplyPipeline(GuiElementRenderState instance, Operation<RenderPipeline> original) {
-        if (instance instanceof HeartMaskRenderState heartMaskRenderState) {
+    @WrapOperation(method = "addElementToMesh", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiPipeline;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"))
+    private RenderPipeline sortUniformsAndApplyPipeline(GuiPipeline instance, Operation<RenderPipeline> original, @Local(argsOnly = true) GuiElementRenderState elementState) {
+        if (elementState instanceof HeartMaskRenderState heartMaskRenderState) {
             PatternManager.heartUniformQueue.add(heartMaskRenderState);
             return PartialHearts.PIPELINE;
         }

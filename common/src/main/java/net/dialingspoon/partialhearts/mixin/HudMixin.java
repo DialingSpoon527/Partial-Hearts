@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,6 +25,11 @@ public abstract class HudMixin {
     private boolean partialhearts$aborptionFirst = true;
     @Unique
     private boolean partialhearts$blinkingCalled = false;
+
+    @Inject(method = "tickPlayerHealth", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;displayHealth:I", opcode = Opcodes.PUTFIELD))
+    private void recordDisplayHealth(CallbackInfo ci) {
+        PatternManager.displayHealthFloat = getCameraPlayer().getHealth();
+    }
 
     @WrapOperation(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHeart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Hud$HeartType;IIZZZ)V", ordinal = 1))
     private void prepareAbsorptionMask(Hud instance, GuiGraphicsExtractor guiGraphics, Hud.HeartType heartType, int heartX, int heartY, boolean hardcore, boolean blinking, boolean half, Operation<Void> original) {

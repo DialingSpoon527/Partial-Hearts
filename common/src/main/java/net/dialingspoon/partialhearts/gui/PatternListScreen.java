@@ -5,6 +5,7 @@ import net.dialingspoon.partialhearts.PatternManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -63,8 +63,8 @@ public class PatternListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
     }
 
@@ -216,36 +216,36 @@ public class PatternListScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int left = this.getContentX();
             int top = this.getContentY();
             int rowWidth = this.getContentWidth();
 
             PatternManager.setSelectedPattern(patterns.get(name));
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.HeartType.CONTAINER.getSprite(false, false, false), left - 20, top + 7, 18, 18);
+            graphics.blitSprite(GuiPipeline.TEXTURED, Hud.HeartType.CONTAINER.getSprite(false, false, false), left - 20, top + 7, 18, 18);
             PatternManager.health = 2 - (((float) ((Util.getMillis() - initTime)) / 500) % 20) / 10;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.HeartType.NORMAL.getSprite(false, false, false), left - 20, top + 7, 18, 18);
+            graphics.blitSprite(GuiPipeline.TEXTURED, Hud.HeartType.NORMAL.getSprite(false, false, false), left - 20, top + 7, 18, 18);
 
             left += 5;
             drawScrollableText(graphics, font, Component.literal(name), left, top + 5, 160, 20, 0xFFFFFFFF);
 
             left += rowWidth /2;
             selectButton.setPosition(left, top);
-            selectButton.extractRenderState(graphics, mouseX, mouseY, a);
+            selectButton.extractRenderState(graphics);
 
             left += rowWidth > 367 ? 30 : rowWidth / 12;
 
             if (!special) {
                 this.editButton.setPosition(left, top);
-                this.editButton.extractRenderState(graphics, mouseX, mouseY, a);
+                this.editButton.extractRenderState(graphics);
                 left += rowWidth > 367 ? 45 : rowWidth / 8;
 
                 this.duplicateButton.setPosition(left, top);
-                this.duplicateButton.extractRenderState(graphics, mouseX, mouseY, a);
+                this.duplicateButton.extractRenderState(graphics);
                 left += rowWidth > 367 ? 65 : (int)(rowWidth / 5.5f);
 
                 this.deleteButton.setPosition(left, top);
-                this.deleteButton.extractRenderState(graphics, mouseX, mouseY, a);
+                this.deleteButton.extractRenderState(graphics);
             }
         }
 
@@ -321,8 +321,8 @@ public class PatternListScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprites.get(patternList.getSelected() == parent, this.isHovered), this.getX(), this.getY(), this.width, this.height);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, this.sprites.get(patternList.getSelected() == parent, this.isHovered), this.getX(), this.getY(), this.width, this.height);
         }
 
         @Override
