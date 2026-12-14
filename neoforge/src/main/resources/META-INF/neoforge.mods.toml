@@ -1,31 +1,32 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
-issueTrackerURL = "https://github.com/DialingSpoon527/Partial-Hearts/issues"
+issueTrackerURL = "https://github.com/DialingSpoon527/${git}/issues"
 license = "MIT"
 
 [[mods]]
-modId = "partialhearts"
-version = "${version}"
-displayName = "Partial Hearts"
-authors = "DialingSpoon"
-description = '''
-Exact health displayed with fractions of a heart.
-'''
-iconFile = "assets/partialhearts/icon.png"
-
-[[dependencies.partialhearts]]
-modId = "neoforge"
-type = "required"
-versionRange = "(26.3,)"
-ordering = "NONE"
-side = "BOTH"
-
-[[dependencies.partialhearts]]
-modId = "minecraft"
-type = "required"
-versionRange = "(26.3,)"
-ordering = "NONE"
-side = "BOTH"
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+displayURL = "https://github.com/DialingSpoon527/${git}"
+authors = "DialingSpoon527"
+description = """
+${mod_description}
+"""
+iconFile = "assets/${mod_id}/icon.png"
 
 [[mixins]]
-config = "partialhearts.mixins.json"
+config = "${mod_code_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "(${minecraft_after}, ${minecraft_before})"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "(${minecraft_after}, ${minecraft_before})"
+ordering = "NONE"
+side = "BOTH"

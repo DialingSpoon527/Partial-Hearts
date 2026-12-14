@@ -1,0 +1,68 @@
+import groovy.json.JsonOutput
+
+def defaults = [
+    mod_package: 'net.dialingspoon.${mod_id}',
+    mod_class: { get -> get('mod_name').replaceAll(/\s+/, '') },
+    mod_code_id: { get -> get('mod_package').tokenize('.').last() },
+    fabric_environment: '*',
+    minecraft_after: '',
+    minecraft_before: '',
+    fabric_minecraft_version_range: { get ->
+        def after = get('minecraft_after')
+        def before = get('minecraft_before')
+        [after ? ">${after}" : '', before ? "<${before}" : ''].findAll { it }.join(' ') ?: '*'
+    },
+    publish_name: '${mod_name}',
+    publish_version_prefix: '',
+    publish_release_type: 'stable',
+    publish_client: { get -> get('fabric_environment') == 'server' ? 'false' : 'true' },
+    publish_server: { get -> get('fabric_environment') == 'client' ? 'false' : 'true' },
+    curseforge_project_id: '',
+    modrinth_project_id: '',
+]
+
+def resolveProperty
+resolveProperty = { String key, List<String> parents ->
+    if (parents.contains(key)) {
+        throw new GradleException("Circular metadata property: ${parents + key}")
+    }
+    def next = parents + key
+    def value = providers.gradleProperty(key).orNull
+    if (value == null) {
+        if (!defaults.containsKey(key)) {
+            throw new GradleException("Missing metadata property: ${key}")
+        }
+        def fallback = defaults[key]
+        value = fallback instanceof Closure
+                ? fallback.call({ String reference -> resolveProperty(reference, next) }).toString()
+                : fallback.toString()
+    }
+    value.replaceAll(/\$\{([A-Za-z0-9_]+)\}/) { match, reference ->
+        resolveProperty(reference, next)
+    }
+}
+ext.metadataValue = { String key -> resolveProperty(key, []) }
+['mod_package', 'mod_code_id'].each { key ->
+    rootProject.ext.set(key, resolveProperty(key, []))
+}
+
+allprojects { target ->
+    target.plugins.withId('java') {
+        def patterns = ['fabric.mod.json', 'META-INF/neoforge.mods.toml', '**/*.mixins.json']
+        def templates = target.fileTree('src/main/resources') { include patterns }
+        def keys = templates.files.collectMany { file ->
+            (file.getText('UTF-8') =~ /\$\{([A-Za-z0-9_]+)\}/).collect { it[1] }
+        }.unique()
+        def values = keys.collectEntries { key -> [(key): resolveProperty(key, [])] }
+        def escaped = values.collectEntries { key, value ->
+            def quoted = JsonOutput.toJson(value).replace('\\/', '/')
+            [(key): quoted.substring(1, quoted.length() - 1)]
+        }
+        target.tasks.named('processResources') {
+            inputs.properties(values)
+            filesMatching(patterns) {
+                expand escaped
+            }
+        }
+    }
+}
