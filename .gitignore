@@ -24,10 +24,27 @@ bin/
 .classpath
 .project
 
-# macos
+# operating systems
 
 *.DS_Store
+Thumbs.db
+Desktop.ini
 
 # run
 
 run/
+
+# release archives
+
+/allLibs/
+
+# diagnostics
+
+/.architectury-transformer/debug.log
+hs_err_pid*.log
+replay_pid*.log
+
+# local files
+
+TODO.md
+/models/
