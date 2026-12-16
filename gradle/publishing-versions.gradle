@@ -1,0 +1,112 @@
+import groovy.json.JsonSlurper
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
+
+abstract class MinecraftReleaseVersions implements ValueSource<List<String>, ValueSourceParameters.None> {
+    @Override
+    List<String> obtain() {
+        def catalog = URI.create('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')
+        def connection = catalog.toURL().openConnection()
+        connection.connectTimeout = 15000
+        connection.readTimeout = 15000
+        try {
+            connection.inputStream.withCloseable { input ->
+                new JsonSlurper().parse(input).versions.findAll { version ->
+                    version.type == 'release' && version.id ==~ /\d+(?:\.\d+)+/
+                }.collect { it.id }
+            }
+        } catch (IOException error) {
+            throw new GradleException('Could not read Minecraft release versions. Supply -PmodrinthMinecraftVersions or -PcurseforgeMinecraftVersions to publish with an explicit list.', error)
+        }
+    }
+}
+
+def compareVersions = { String left, String right ->
+    def a = left.tokenize('.').collect { it.toInteger() }
+    def b = right.tokenize('.').collect { it.toInteger() }
+    for (int i = 0; i < Math.max(a.size(), b.size()); i++) {
+        int order = (i < a.size() ? a[i] : 0) <=> (i < b.size() ? b[i] : 0)
+        if (order) return order
+    }
+    0
+}
+
+def fabricBounds = { String range ->
+    if (range == '*') return []
+    range.tokenize().collect { term ->
+        def matcher = term =~ /^(>=?|<=?|=)?(\d+(?:\.\d+)+)$/
+        if (!matcher.matches()) {
+            throw new GradleException("Unsupported publishing range '${range}'. Supply an explicit Minecraft version list.")
+        }
+        [matcher[0][1] ?: '=', matcher[0][2]]
+    }
+}
+
+def forgeBounds = { String range ->
+    def matcher = range =~ /^([\[(])\s*(\d+(?:\.\d+)+)?\s*,\s*(\d+(?:\.\d+)+)?\s*([\])])$/
+    if (matcher.matches()) {
+        def (_, start, after, before, end) = matcher[0]
+        return [after ? [start == '[' ? '>=' : '>', after] : null,
+                before ? [end == ']' ? '<=' : '<', before] : null].findAll { it != null }
+    }
+    def exact = range =~ /^\[(\d+(?:\.\d+)+)\]$/
+    if (exact.matches()) return [['=', exact[0][1]]]
+    throw new GradleException("Unsupported publishing range '${range}'. Supply an explicit Minecraft version list.")
+}
+
+def setting = rootProject.ext.metadataValue
+def knownReleases = providers.of(MinecraftReleaseVersions) {}
+def expandRange = { String text ->
+    text.replaceAll(/\$\{([A-Za-z0-9_]+)\}/) { match, key -> setting(key) }
+}
+
+ext.publishingGameVersions = { String site, String loader ->
+    def override = providers.gradleProperty("${site}MinecraftVersions")
+            .orElse(providers.gradleProperty("${site}_minecraft_versions").map { setting("${site}_minecraft_versions") })
+    def game = setting('minecraft_version')
+    if (!(game ==~ /\d+(?:\.\d+)+/)) {
+        return override.orElse(game).map { it.tokenize(',').collect { version -> version.trim() }.findAll { it } }
+    }
+
+    def target = findProject(":${loader}") ?: project
+    def resources = target.layout.projectDirectory.dir('src/main/resources')
+    def manifest = loader == 'fabric' ? resources.file('fabric.mod.json') :
+            [resources.file('META-INF/neoforge.mods.toml'), resources.file('META-INF/mods.toml')]
+                    .find { it.asFile.isFile() }
+    def range = providers.fileContents(manifest).asText.map { source ->
+        if (loader == 'fabric') {
+            return fabricBounds(expandRange(new JsonSlurper().parseText(source).depends.minecraft))
+        }
+        def dependency = source =~ /(?ms)^\s*modId\s*=\s*"minecraft"[^\r\n]*\r?\n(?:(?!\s*\[\[).)*?^\s*versionRange\s*=\s*"([^"]+)"/
+        if (!dependency.find()) {
+            throw new GradleException("Missing Minecraft dependency range in ${manifest.asFile}")
+        }
+        forgeBounds(expandRange(dependency.group(1)))
+    }
+
+    def after = setting('minecraft_after')
+    def before = setting('minecraft_before')
+    def defaultVersions = range.zip(knownReleases) { loaderBounds, releases ->
+        def bounds = loaderBounds + (after ? [['>', after]] : []) + (before ? [['<', before]] : [])
+        if (bounds.isEmpty()) {
+            throw new GradleException('Set a Minecraft compatibility range or an explicit publishing version list.')
+        }
+        def supported = releases.findAll { version ->
+            bounds.every { bound ->
+                int order = compareVersions(version, bound[1])
+                switch (bound[0]) {
+                    case '>': return order > 0
+                    case '>=': return order >= 0
+                    case '<': return order < 0
+                    case '<=': return order <= 0
+                    case '=': return order == 0
+                }
+            }
+        }.reverse()
+        if (!supported.contains(game)) {
+            throw new GradleException("Publishing range does not include the build target ${game}. Check the Minecraft compatibility bounds.")
+        }
+        supported
+    }
+    override.map { it.tokenize(',').collect { version -> version.trim() }.findAll { it } }.orElse(defaultVersions)
+}
