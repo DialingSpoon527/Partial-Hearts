@@ -1,8 +1,12 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "net.dialingspoon.partialhearts.mixin",
   "compatibilityLevel": "JAVA_21",
-  "minVersion": "0.8",
+  "plugin": "net.dialingspoon.partialhearts.mixin.PartialHeartsMixinPlugin",
+  "mixins": [
+    "overflowingbars.OverflowingHealthBarRendererMixin"
+  ],
   "client": [
     "CoreShadersMixin",
     "GuiGraphicsMixin",
@@ -12,9 +16,5 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  },
-  "mixins": [
-    "overflowingbars.OverflowingHealthBarRendererMixin"
-  ],
-  "plugin": "net.dialingspoon.partialhearts.mixin.PartialHeartsMixinPlugin"
+  }
 }
