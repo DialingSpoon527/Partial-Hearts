@@ -1,16 +1,9 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "net.dialingspoon.partialhearts.mixin",
   "compatibilityLevel": "JAVA_21",
-  "minVersion": "0.8",
-  "client": [
-    "GuiGraphicsMixin",
-    "GuiMixin",
-    "GuiRendererMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  },
+  "plugin": "net.dialingspoon.partialhearts.mixin.PartialHeartsMixinPlugin",
   "mixins": [
     "colorful.ColorfulHeartMixin",
     "colorful.ColorfulHeartRendererMixin",
@@ -18,5 +11,12 @@
     "colorful.ColorfulSpriteHeartDrawingMixin",
     "overflowingbars.OverflowingHealthBarRendererMixin"
   ],
-  "plugin": "net.dialingspoon.partialhearts.mixin.PartialHeartsMixinPlugin"
+  "client": [
+    "GuiGraphicsMixin",
+    "GuiMixin",
+    "GuiRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
