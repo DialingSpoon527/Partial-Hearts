@@ -1,13 +1,29 @@
 pluginManagement {
+    plugins {
+        id 'me.modmuss50.mod-publish-plugin' version providers.gradleProperty('mod_publish_plugin_version').get()
+        id 'architectury-plugin' version providers.gradleProperty('architectury_plugin_version').get()
+        id 'dev.architectury.loom-no-remap' version providers.gradleProperty('loom_version').get()
+        id 'com.gradleup.shadow' version providers.gradleProperty('shadow_version').get()
+    }
+
     repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url "https://files.minecraftforge.net/maven/" }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        maven {
+            name = 'Architectury'
+            url = 'https://maven.architectury.dev/'
+        }
+        maven {
+            name = 'Forge'
+            url = 'https://files.minecraftforge.net/maven/'
+        }
         gradlePluginPortal()
     }
 }
 
-rootProject.name = 'partialhearts'
+rootProject.name = providers.gradleProperty('mod_id').get()
 
 include 'common'
 include 'fabric'
