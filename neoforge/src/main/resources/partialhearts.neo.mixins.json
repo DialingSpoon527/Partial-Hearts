@@ -1,8 +1,8 @@
 {
   "required": true,
-  "package": "net.dialingspoon.partialhearts.neoforge.mixin",
-  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
+  "package": "${mod_package}.neoforge.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
   "client": [
     "GuiMixin"
   ],
