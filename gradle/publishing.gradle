@@ -1,0 +1,104 @@
+// Credentials remain in environment variables or user-level Gradle properties.
+apply from: 'gradle/publishing-versions.gradle'
+def setting = rootProject.ext.metadataValue
+def csv = { String value -> value.split(',').collect { it.trim() }.findAll { !it.isEmpty() } }
+def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        .orElse(providers.gradleProperty('curseforgeToken'))
+def modrinthToken = providers.environmentVariable('MODRINTH_TOKEN')
+        .orElse(providers.gradleProperty('modrinthToken'))
+def releaseNotes = providers.gradleProperty('changelog').orElse(
+        providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText).orElse(
+        providers.provider {
+            throw new GradleException('Supply release notes with -Pchangelog=... or a CHANGELOG.md file.')
+        })
+def loaderDependencies = [
+    fabric: ['fabric-api'],
+    forge: [],
+    neoforge: [],
+]
+if (setting('mod_id') == 'respawnrecap') {
+    loaderDependencies.fabric.add('fabric-language-kotlin')
+    loaderDependencies.forge.add('kotlin-for-forge')
+    if (providers.gradleProperty('publish_neoforge_requires_kotlin').orElse('true').get().toBoolean()) {
+        loaderDependencies.neoforge.add('kotlin-for-forge')
+    }
+}
+def releaseName = setting('publish_name')
+def releaseVersion = setting('publish_version_prefix') + project.version.toString()
+def loaders = csv(rootProject.enabled_platforms)
+def requestedOrder = csv(providers.gradleProperty('publish_loader_order').getOrElse(''))
+if (requestedOrder.unique(false) != requestedOrder || !loaders.containsAll(requestedOrder)) {
+    throw new GradleException("publish_loader_order must list enabled loaders without repeats. Enabled loaders: ${loaders.join(', ')}.")
+}
+def uploadOrder = (requestedOrder + loaders).unique()
+def uploadSites = []
+def loaderNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
+def releaseJars = loaders.collectEntries { loader ->
+    def target = findProject(":${loader}")
+    if (target != null) {
+        evaluationDependsOn(target.path)
+    }
+    [(loader): (target ?: project).tasks.named('remapJar').flatMap { it.archiveFile }]
+}
+
+publishMods {
+    version = releaseVersion
+    changelog = releaseNotes
+    def releaseTypeClass = STABLE.getClass()
+    type = providers.gradleProperty('releaseType').orElse(setting('publish_release_type')).map {
+        Enum.valueOf(releaseTypeClass, it.toUpperCase(Locale.ROOT))
+    }
+    dryRun = providers.gradleProperty('publishDryRun').map { it.toBoolean() }.orElse(false)
+
+    if (setting('curseforge_project_id')) {
+        uploadSites.add('Curseforge')
+        def options = curseforgeOptions {
+            accessToken = curseforgeToken
+            projectId = setting('curseforge_project_id')
+            client = setting('publish_client').toBoolean()
+            server = setting('publish_server').toBoolean()
+            javaVersions.add(JavaVersion.toVersion(rootProject.java_version))
+        }
+        loaders.each { loader ->
+            def label = loaderNames[loader]
+            curseforge("curseforge${label}") {
+                from options
+                minecraftVersions.addAll(publishingGameVersions('curseforge', loader))
+                file = releaseJars[loader]
+                displayName = "${releaseName} ${rootProject.version} (${label})"
+                modLoaders.add(loader)
+                loaderDependencies[loader].each { requires(it) }
+            }
+        }
+    }
+    if (setting('modrinth_project_id')) {
+        uploadSites.add('Modrinth')
+        def options = modrinthOptions {
+            accessToken = modrinthToken
+            projectId = setting('modrinth_project_id')
+        }
+        loaders.each { loader ->
+            def label = loaderNames[loader]
+            modrinth("modrinth${label}") {
+                from options
+                minecraftVersions.addAll(publishingGameVersions('modrinth', loader))
+                file = releaseJars[loader]
+                displayName = "${releaseName} ${rootProject.version} (${label})"
+                modLoaders.add(loader)
+                loaderDependencies[loader].each { requires(it) }
+            }
+        }
+    }
+}
+
+def earlierUploads = []
+uploadOrder.each { loader ->
+    def previous = earlierUploads.toList()
+    def uploads = uploadSites.collect { site ->
+        tasks.named("publish${site}${loaderNames[loader]}")
+    }
+    uploads.each { upload ->
+        upload.configure { mustRunAfter(previous) }
+    }
+    earlierUploads.addAll(uploads)
+}
