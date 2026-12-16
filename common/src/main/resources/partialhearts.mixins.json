@@ -1,8 +1,15 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "net.dialingspoon.partialhearts.mixin",
   "compatibilityLevel": "JAVA_17",
-  "minVersion": "0.8",
+  "plugin": "net.dialingspoon.partialhearts.mixin.PartialHeartsMixinPlugin",
+  "mixins": [
+    "armorpointspp.APPPHealthComponentMixin",
+    "armorpointspp.APPPHealthTextComponentMixin",
+    "armorpointspp.APPPRendererImplMixin",
+    "colorful.ColorfulSpriteHeartDrawingMixin"
+  ],
   "client": [
     "GuiGraphicsMixin",
     "GuiMixin",
@@ -13,12 +20,5 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  },
-  "mixins": [
-    "armorpointspp.APPPHealthComponentMixin",
-    "armorpointspp.APPPHealthTextComponentMixin",
-    "armorpointspp.APPPRendererImplMixin",
-    "colorful.ColorfulSpriteHeartDrawingMixin"
-  ],
-  "plugin": "net.dialingspoon.partialhearts.mixin.PartialHeartsMixinPlugin"
+  }
 }
