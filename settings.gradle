@@ -1,5 +1,13 @@
 pluginManagement {
+    plugins {
+        id 'me.modmuss50.mod-publish-plugin' version providers.gradleProperty('mod_publish_plugin_version').get()
+        id 'dev.architectury.loom-remap' version providers.gradleProperty('loom_version').get()
+        id 'architectury-plugin' version providers.gradleProperty('architectury_plugin_version').get()
+        id 'com.gradleup.shadow' version providers.gradleProperty('shadow_version').get()
+    }
+
     repositories {
+        mavenCentral()
         maven { url "https://maven.fabricmc.net/" }
         maven { url "https://maven.architectury.dev/" }
         maven { url "https://files.minecraftforge.net/maven/" }
