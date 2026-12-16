@@ -1,0 +1,34 @@
+def loaderName = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][project.name]
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    named("development${loaderName}") {
+        extendsFrom common
+    }
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: "transformProduction${loaderName}")
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${rootProject.mod_id}" }
+    }
+}
+
+remapJar {
+    input.set(shadowJar.archiveFile)
+}
