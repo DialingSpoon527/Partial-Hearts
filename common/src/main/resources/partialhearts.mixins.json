@@ -8,6 +8,7 @@
     "overflowingbars.OverflowingHealthBarRendererMixin"
   ],
   "client": [
+    "appleskin.AppleSkinHudOverlayMixin",
     "GuiGraphicsMixin",
     "GuiMixin",
     "immediatelyfast.ImmediatelyFastGuiGraphicsMixin"
