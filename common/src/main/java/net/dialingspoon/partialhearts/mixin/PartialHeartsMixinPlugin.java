@@ -27,6 +27,9 @@ public class PartialHeartsMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains("partialhearts.mixin.immediatelyfast"))
             return PlatformSpecific.isModLoaded("immediatelyfast");
 
+        if (mixinClassName.contains("partialhearts.mixin.appleskin"))
+            return PlatformSpecific.isModLoaded("appleskin");
+
         return true;
     }
 
