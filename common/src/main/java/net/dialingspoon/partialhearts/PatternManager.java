@@ -21,6 +21,7 @@ import static net.dialingspoon.partialhearts.PlatformSpecific.isModLoaded;
 public class PatternManager {
     public static final String ORIGINAL_PATTERN = "original";
     public static final String RANDOM_PATTERN = "random";
+    private static final int HEART_GRID_SIZE = 9;
     private static String selectedPatternName = ORIGINAL_PATTERN;
     private static int[] selectedPattern;
     private static int[] usedPixels;
@@ -190,35 +191,45 @@ public class PatternManager {
             yPositions = new int[]{0, 45};
         }
 
-        NativeImage image;
-        try {
-            Resource resource = resourceManager.getResourceOrThrow(original);
-            InputStream inputStream = resource.open();
-            image = NativeImage.read(inputStream);
+        int[] usedArray = new int[HEART_GRID_SIZE * HEART_GRID_SIZE];
+        try (InputStream inputStream = resourceManager.getResourceOrThrow(original).open();
+             NativeImage image = NativeImage.read(inputStream)) {
+            int atlasWidth = isModLoaded("colorfulhearts") ? image.getWidth() : 256;
+            int atlasHeight = isModLoaded("colorfulhearts") ? image.getHeight() : 256;
+            for (int x : xPositions) {
+                for (int y : yPositions) {
+                    for (int i = 0; i < usedArray.length; i++) {
+                        if (usedArray[i] == 0 && hasVisiblePixel(image, atlasWidth, atlasHeight,
+                                x + i % HEART_GRID_SIZE, y + i / HEART_GRID_SIZE)) {
+                            usedArray[i] = -1;
+                        }
+                    }
+                }
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        usedPixels = usedArray;
 
-        NativeImage cellImage = new NativeImage(9, 9, true);
-        int[] usedArray = new int[81];
-        Arrays.fill(usedArray, 0);
 
-        for (int x : xPositions) {
-            for (int y : yPositions) {
-                image.copyRect(cellImage, x, y, 0, 0, 9, 9, false, false);
+        loadPatterns();
+    }
 
-                for (int i = 0; i < 81; i++) {
-                    int pixel = cellImage.getPixelRGBA(i % 9, i / 9);
-                    if ((pixel >>> 24) != 0) usedArray[i] = -1;
+    private static boolean hasVisiblePixel(NativeImage image, int atlasWidth, int atlasHeight, int column, int row) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        int startX = column * width / atlasWidth;
+        int endX = Math.min(width, ((column + 1) * width + atlasWidth - 1) / atlasWidth);
+        int startY = row * height / atlasHeight;
+        int endY = Math.min(height, ((row + 1) * height + atlasHeight - 1) / atlasHeight);
+        for (int y = startY; y < endY; y++) {
+            for (int x = startX; x < endX; x++) {
+                if ((image.getPixelRGBA(x, y) >>> 24) != 0) {
+                    return true;
                 }
             }
         }
-        usedPixels = usedArray;
-
-        cellImage.close();
-        image.close();
-
-        loadPatterns();
+        return false;
     }
 
     public static final class PatternsConfig {
