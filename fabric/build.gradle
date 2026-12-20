@@ -25,6 +25,7 @@ dependencies {
     shadowBundle(project(path: ':common', configuration: 'transformProductionFabric'))
 
     implementation("com.terraformersmc:modmenu:${rootProject.modmenu_version}")
+    implementation("maven.modrinth:appleskin:${rootProject.appleskin_fabric}")
     compileOnly("maven.modrinth:colorful-hearts:${rootProject.colorfulhearts_fabric}")
     compileOnly("maven.modrinth:overflowing-bars:${rootProject.overflowingbars_fabric}")
 }

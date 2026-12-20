@@ -23,6 +23,7 @@ dependencies {
     common(project(path: ':common')) { transitive = false }
     shadowBundle(project(path: ':common', configuration: 'transformProductionNeoForge'))
 
+    compileOnly("maven.modrinth:appleskin:${rootProject.appleskin_neo}")
     compileOnly("maven.modrinth:colorful-hearts:${rootProject.colorfulhearts_neo}")
     compileOnly("maven.modrinth:overflowing-bars:${rootProject.overflowingbars_neo}")
 }

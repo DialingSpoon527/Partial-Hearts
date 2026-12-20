@@ -24,6 +24,8 @@ public class PartialHeartsMixinPlugin implements IMixinConfigPlugin {
             return PlatformSpecific.isModLoaded("colorfulhearts");
         if (mixinClassName.contains("partialhearts.mixin.overflowingbars"))
             return PlatformSpecific.isModLoaded("overflowingbars");
+        if (mixinClassName.contains("partialhearts.mixin.appleskin"))
+            return PlatformSpecific.isModLoaded("appleskin");
 
         return true;
     }
