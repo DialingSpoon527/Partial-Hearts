@@ -11,6 +11,7 @@
     "colorful.ColorfulSpriteHeartDrawingMixin"
   ],
   "client": [
+    "appleskin.AppleSkinHudOverlayMixin",
     "GuiGraphicsMixin",
     "GuiMixin",
     "ScreenAccessor",
