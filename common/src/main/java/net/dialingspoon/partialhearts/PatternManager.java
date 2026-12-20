@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 public class PatternManager {
     public static final String ORIGINAL_PATTERN = "original";
     public static final String RANDOM_PATTERN = "random";
+    private static final int HEART_GRID_SIZE = 9;
     private static String selectedPatternName = ORIGINAL_PATTERN;
     private static int[] selectedPattern;
     private static int[] usedPixels;
@@ -170,22 +171,41 @@ public class PatternManager {
 
         GuiSpriteManager guiSprites = Minecraft.getInstance().getGuiSprites();
 
-        int[] usedArray = new int[81];
-        Arrays.fill(usedArray, 0);
+        int[] usedArray = new int[HEART_GRID_SIZE * HEART_GRID_SIZE];
 
         for (ResourceLocation heartLocation : hearts) {
             SpriteContents sprite = guiSprites.getSprite(heartLocation).contents();
 
             sprite.getUniqueFrames().forEach(frame -> {
-                for (int i = 0; i < 81; i++) {
-                    if (!sprite.isTransparent(frame, i % 9, i / 9)) usedArray[i] = -1;
+                for (int i = 0; i < usedArray.length; i++) {
+                    if (usedArray[i] == 0 && hasVisiblePixel(sprite, frame, i % HEART_GRID_SIZE, i / HEART_GRID_SIZE)) {
+                        usedArray[i] = -1;
+                    }
                 }
             });
-
-            usedPixels = usedArray;
         }
 
+        usedPixels = usedArray;
         loadPatterns();
+    }
+
+    private static boolean hasVisiblePixel(SpriteContents sprite, int frame, int column, int row) {
+        int width = sprite.width();
+        int height = sprite.height();
+
+        int startX = column * width / HEART_GRID_SIZE;
+        int endX = ((column + 1) * width + HEART_GRID_SIZE - 1) / HEART_GRID_SIZE;
+        int startY = row * height / HEART_GRID_SIZE;
+        int endY = ((row + 1) * height + HEART_GRID_SIZE - 1) / HEART_GRID_SIZE;
+
+        for (int y = startY; y < endY; y++) {
+            for (int x = startX; x < endX; x++) {
+                if (!sprite.isTransparent(frame, x, y)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public record PatternsConfig(Map<String, int[]> patterns, String selectedPattern) {}
