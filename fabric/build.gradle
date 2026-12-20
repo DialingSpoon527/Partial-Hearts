@@ -10,6 +10,7 @@ architectury {
 apply from: rootProject.file('gradle/platform.gradle')
 
 repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
     maven {
         name = "TerraformersMC Maven"
         url = "https://maven.terraformersmc.com/"
@@ -17,6 +18,7 @@ repositories {
 }
 
 dependencies {
+    modImplementation("maven.modrinth:appleskin:${rootProject.appleskin_fabric}")
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
     // Fabric API. This is technically optional, but you probably want it anyway.
