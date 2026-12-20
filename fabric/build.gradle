@@ -11,6 +11,7 @@ apply from: rootProject.file('gradle/platform.gradle')
 configurations.developmentFabric.extendsFrom configurations.common
 
 repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
     maven {
         name = "TerraformersMC Maven"
         url = "https://maven.terraformersmc.com/"
@@ -18,6 +19,7 @@ repositories {
 }
 
 dependencies {
+    implementation("maven.modrinth:appleskin:${rootProject.appleskin_fabric}")
     implementation("net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}")
 
     implementation("net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
